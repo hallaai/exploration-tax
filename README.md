@@ -1,14 +1,34 @@
 # The Exploration Tax: When Shopping Agents Explore, Who Pays?
 
-[**Read the paper (PDF)**](paper/paper.pdf) · [Plain-language article](docs/article.md) · [In plain words](#in-plain-words) · [How to cite](#how-to-cite)
+[**Read the paper (PDF)**](paper/paper.pdf) · [Plain-language article](docs/article.md) · [Why this matters](#why-this-question-came-up) · [In plain words](#in-plain-words) · [How to cite](#how-to-cite)
 
 **Sergei Aleshkin**
 
 *Working paper, December 2026. Not peer reviewed.*
 
+## Why this question came up
+
+For most of the history of online shopping, a person did the searching. People get tired, open two or three stores and forget prices. Online stores, ads and prices grew up around that behavior.
+
+That is starting to change. AI assistants can now search, compare and even buy for a person, and they shop differently:
+
+| | A person | An AI assistant |
+| --- | --- | --- |
+| **Search** | Checks a few stores | Can check many, quickly |
+| **Rules** | Changes their mind | Follows the same rule every time |
+| **Scale** | Decides alone | Thousands may share one rule |
+| **Memory** | Forgets prices | Can record and share them |
+| **Learning** | Tries things by chance | Can explore on purpose |
+
+When buyers change, sellers change too. A store that faces thousands of assistants with the same rule will set prices, discounts and offers with that rule in mind. So a good strategy for a human shopper, or for a store selling to humans, may no longer be the best one.
+
+The starting point was a December 2026 paper by researchers at Booking.com, [Stochastic Generalised Second-Price Auctions](https://arxiv.org/abs/2612.26479). It shows how an ad platform can add a little randomness to learn more, without changing the incentives of advertisers. That raised a question about the other side of the market: **what happens when the buyer's assistant is the one that experiments, and stores are free to change their prices in response?**
+
+We built simulated markets to find out. The findings are below.
+
 ## In plain words
 
-Imagine an AI assistant that shops for you. It compares stores and picks where to buy. We built simulated markets to see what happens when many people shop this way and stores react.
+Imagine an AI assistant that shops for you. It compares stores and picks where to buy.
 
 **The main idea.** An assistant sometimes visits a store at random, just to learn. That looks harmless, but stores notice that some visitors come regardless of price, and they raise prices a little. Buyers pay for the learning twice: in wasted visits and in higher prices. That second part is the *exploration tax*.
 
