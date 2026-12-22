@@ -2,6 +2,8 @@
 
 [**Read the paper (PDF)**](paper/paper.pdf) · [Plain-language article](docs/article.md) · [How to cite](#how-to-cite)
 
+**Sergei Aleshkin**
+
 *Working paper, December 2026. Not peer reviewed.*
 
 ## Abstract
@@ -77,8 +79,8 @@ It prints noise, price weight, buyer surplus, standard error, average markup, st
 Use GitHub's "Cite this repository" button, or:
 
 ```bibtex
-@misc{explorationtax2026,
-  author       = {Axel (hallaai)},
+@misc{aleshkin2026exploration,
+  author       = {Aleshkin, Sergei},
   title        = {The Exploration Tax: When Shopping Agents Explore, Who Pays?},
   year         = {2026},
   howpublished = {\url{https://github.com/hallaai/exploration-tax}},

@@ -2,7 +2,7 @@
 
 *Simulations of pricing and search in a multi-agent economy*
 
-December 2026. This is the plain-language version. The [paper](../paper/paper.pdf) has the proofs, repeated samples and limitations. Single-sample figures here can differ slightly from it.
+**Sergei Aleshkin**, December 2026. This is the plain-language version. The [paper](../paper/paper.pdf) has the proofs, repeated samples and limitations. Single-sample figures here can differ slightly from it.
 
 **Main conclusion: commitment is behavior, not an announcement.** Sellers do not need to believe anything an agent says. If enough buyers reliably walk away from high prices, each seller sees it in its own sales and cuts its price.
 

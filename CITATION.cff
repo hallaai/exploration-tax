@@ -3,7 +3,8 @@ message: "If you use this work, please cite it as below."
 type: software
 title: "The Exploration Tax: When Shopping Agents Explore, Who Pays?"
 authors:
-  - given-names: Axel
+  - family-names: Aleshkin
+    given-names: Sergei
     alias: hallaai
 version: 1.0.0
 date-released: 2026-12-22
