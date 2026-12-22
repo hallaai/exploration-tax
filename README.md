@@ -120,6 +120,56 @@ It prints noise, price weight, buyer surplus, standard error, average markup, st
 | `src/ideas.c` | Collusion, hidden fees, limited stock, bids, commissions |
 | `src/behaviour.py` | Small models of fake reviews, waiting and proof of buyer value |
 
+## Energy markets: a direction to explore
+
+The model here assumes a homogeneous, non-time-dependent good with *detachable*
+demand: the agent's main discipline on price is walking away from an expensive
+store. Energy markets break all three assumptions, so the results transfer only
+in part. This is a separate study, not a reparameterization. The differences
+worth investigating:
+
+1. **The good is tied to a moment.** A kilowatt-hour at 18:00 and at 03:00 are
+   different goods. Weitzman search with static prices does not capture this.
+   Exploration becomes a choice of *when* to consume, not *where* to buy — closer
+   to the waiting-for-a-discount model in `src/behaviour.py` than to the store
+   choice in the main model.
+2. **Demand is near-inelastic.** A shopper can leave an expensive store; a
+   household cannot stop consuming electricity. This removes the paper's main
+   protective mechanism (walking away disciplines price) and replaces it with
+   demand *shifting*, which is weaker.
+3. **Network constraints.** Line capacity, nodal/locational marginal prices and
+   reserves have no analogue in the retail model. The limited-stock experiment
+   (`src/ideas.c`), where identical agents rush the cheapest of ten stores, is
+   the closest existing result — and there a little noise helps (up to 19%),
+   which maps onto desynchronizing agent-driven demand response.
+4. **Two-sided market and negative prices.** On wholesale markets the "buyer" is
+   often a producer or a battery, and prices can go negative. The assumptions
+   `p_i >= cost` and non-negative utility do not hold.
+
+How specific conclusions are expected to change:
+
+| Retail result (this paper) | Expected on an energy market |
+| --- | --- |
+| Exploration raises prices by 3.4% | Likely larger: inelastic demand, no walk-away discipline |
+| Price weight ~2.5 helps above ~40% adoption | Replaced by "shift consumption"; adoption threshold differs |
+| A little noise unloads a scarce store (up to 19%) | Directly relevant: noise against synchronized demand-response peaks |
+| Commission threshold theta < lambda | Carries over to switching aggregators almost unchanged |
+| Randomization does not cure collusion | Expected to strengthen; already a live regulatory concern in electricity |
+
+Related work on agent-mediated markets that frames these questions: the collapse
+of transaction costs and the risk of congestion and price obfuscation when agents
+transact,[^coasean] and whether a consumer's preferences survive delegation to an
+agent at all.[^transmission]
+
+[^coasean]: Peyman Shahidi, Gili Rusak, Benjamin S. Manning, Andrey Fradkin and
+    John J. Horton. *The Coasean Singularity? Demand, Supply, and Market Design
+    with AI Agents.* NBER Working Paper 34468, 2025 (chapter in *The Economics of
+    Transformative AI*).
+[^transmission]: *Consumer Preference Transmission in Agentic Markets.* Center for
+    Applied AI, Chicago Booth, 2026. On delegated preference transmission —
+    whether consumer preferences are preserved when an AI agent chooses on their
+    behalf (conjoint experiment and an incentivized bookstore task).
+
 ## Limitations
 
 - All markets are synthetic. No real price data is used.
