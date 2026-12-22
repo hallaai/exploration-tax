@@ -1,10 +1,44 @@
 # The Exploration Tax: When Shopping Agents Explore, Who Pays?
 
-[**Read the paper (PDF)**](paper/paper.pdf) · [Plain-language article](docs/article.md) · [How to cite](#how-to-cite)
+[**Read the paper (PDF)**](paper/paper.pdf) · [Plain-language article](docs/article.md) · [In plain words](#in-plain-words) · [How to cite](#how-to-cite)
 
 **Sergei Aleshkin**
 
 *Working paper, December 2026. Not peer reviewed.*
+
+## In plain words
+
+Imagine an AI assistant that shops for you. It compares stores and picks where to buy. We built simulated markets to see what happens when many people shop this way and stores react.
+
+**The main idea.** An assistant sometimes visits a store at random, just to learn. That looks harmless, but stores notice that some visitors come regardless of price, and they raise prices a little. Buyers pay for the learning twice: in wasted visits and in higher prices. That second part is the *exploration tax*.
+
+### For shoppers
+
+- **Actions beat promises.** An assistant does not need to announce that it cares about price. If many assistants walk away from expensive stores, stores see it in their sales and cut prices.
+- **One strict assistant is not enough.** Being tough on price pays off when about 4 in 10 buyers do it. Alone, you just miss good products.
+- **Sharing prices helps.** Assistants that tell each other what they found cut the total cost of buying by about 11%. They should compare several reports, because a store may quote different prices to different visitors.
+- **Do not all run to the cheapest store.** It sells out, and everyone makes extra trips. A little randomness spreads buyers out and saved up to 19% in our test. Knowing the stock in advance works even better.
+- **Waiting for a discount works only while few people do it.** When about a third of buyers were assistants waiting for the cheap hour, the saving disappeared.
+- **People without an assistant can lose.** If stores can tell assistants from people and charge them differently, assistants gain about 13% and people lose about 14%.
+
+### For stores
+
+- **Cutting prices first pays when many buyers use strict assistants.** With half of buyers using them, the first store to cut earned about 15% more.
+- **It is also a trap.** Once every store cuts, all of them earn less, about 27% in the same test.
+- **With few such assistants, about 1 in 10, a price war is not worth it.**
+- **Lying stops paying when it gets caught.** A false low price brings extra profit only if nobody checks. If 1 visit in 20 exposes the lie and the next 8 buyers skip the store, honesty earns more.
+- **Hidden fees survive until almost everyone sees the full price in advance.** Even when 90% of assistants know it, some fees remain.
+- **Fake reviews pay off when assistants trust ratings too much.** Giving ratings a small weight, or removing most fakes, makes cheating unprofitable.
+
+### For companies that build assistants
+
+- **Be careful with commissions.** Suppose stores pay you for each sale. As long as that payment counts for less than the shopper's price in your ranking, stores compete on price. If it counts for even 10% more, shoppers lost over 40% of their benefit in our test.
+- **Test with real price reactions.** A test that assumes prices stay the same misses more than half of the cost of exploring.
+- **Randomness does not stop pricing algorithms from colluding.** Two self-learning sellers still kept prices high. Strict buyers lowered the price level, but not the collusion.
+- **Asking stores for bids can beat visiting them.** Two bids are enough for near-identical products. Three to five are needed when products differ.
+- **Proof of a good customer has value.** Without proof, everyone claims to be a loyal customer and the discount nearly vanishes. A signed proof brings it back.
+
+These results come from simulated markets, not real stores. Treat the numbers as a guide to direction, not a forecast.
 
 ## Abstract
 
