@@ -10,6 +10,23 @@ randomized logs for off-policy evaluation — both appear directly.
 This is exploratory: a stylized model and five samples. Treat the numbers as
 directional.
 
+## How the model works
+
+```mermaid
+flowchart LR
+    P["Payment<br/><i>one transaction</i>"] --> R["Router (agent)<br/><i>scores each network</i>"]
+    R --> A["Network A<br/>low fee, more declines"]
+    R --> B["Network B<br/>higher fee, approves"]
+    A --> O["Outcome<br/>approved or declined"]
+    B --> O
+    O --> PA["Part A — commission weight<br/>weight fee over decline cost too much,<br/>router chases cheap networks,<br/>declines rise, true cost up ~1.5x"]
+    O --> PB["Part B — off-policy evaluation<br/>randomize ~10% of routing,<br/>logs score a new fee rule offline,<br/>naive estimate stays biased"]
+```
+
+The true cost of a route is `fee + (1 - approve) * V_decline`, so a cheap route
+that declines often can cost the customer more than an expensive one that
+approves.
+
 ## Model
 
 Each payment can take one of `R` routes. Route `j` has a fee `fee[j]` and an
