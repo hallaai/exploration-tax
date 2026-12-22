@@ -1,0 +1,177 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}\usepackage{xcolor}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{proposition}{Proposition}\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}\newtheorem{assumption}{Assumption}
+\title{The Exploration Tax:\\ When Shopping Agents Explore, Who Pays?}
+\author{Axel (\texttt{hallaai})\\ \small \url{https://github.com/hallaai/exploration-tax}}
+\date{Working paper, December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+\noindent AI shopping agents can randomize which stores they visit. This makes their logs usable for off-policy evaluation, but it also changes the demand that sellers face. We study a market in which an agent follows a randomized version of Weitzman's search rule and sellers with visible posted prices best-respond. In simulations with five sellers, moderate exploration lowers buyer surplus by 3.4\%, and 56\% of that loss comes from higher equilibrium prices, not from wasted visits. We call this the \emph{exploration tax}: an evaluation that holds prices fixed misses it. Over-weighting price in the agent's rule more than offsets the tax, but only when roughly 40\% or more of buyers use such a rule, and the advantage fades as the number of sellers grows. We prove four supporting results: exact trajectory probabilities under early stopping; the failure of random visit order to undo Diamond's paradox; a sharp threshold above which commissions displace price competition; and a condition on verification under which false price announcements stop paying. Further simulations cover price sharing among agents, algorithmic collusion, hidden fees, limited stock and requests for bids. All evidence is from synthetic markets.
+\medskip
+
+\noindent\textbf{Keywords:} agentic commerce, consumer search, Pandora's box, off-policy evaluation, algorithmic pricing, commissions, multi-agent economy.\\
+\textbf{JEL:} D43, D83, L13, L81.\quad \textbf{ACM CCS:} Algorithmic game theory; Electronic commerce.
+\end{abstract}
+
+\section{Introduction}
+When software searches on behalf of a buyer, its search policy becomes a design choice. One attractive design is to randomize. Randomized decisions with known probabilities let the operator evaluate alternative policies from logged data. \citet{jeunen2026} develop this idea for advertising auctions: multiplicative Fr\'echet noise on ranking scores gives a Plackett--Luce policy, and a per-realization critical price leaves the incentives of value-maximizing advertisers unchanged.
+
+A buyer facing \emph{posted} prices has no such critical price to adjust. If the agent explores, sellers see different demand and reprice. This paper asks who pays for that exploration.
+
+\paragraph{Contributions.}
+\begin{enumerate}\setlength\itemsep{1pt}
+\item We define and measure the exploration tax: the part of the cost of exploration that comes from the sellers' price response (Section~\ref{sec:tax}).
+\item We show that a rule that over-weights price can offset it, and quantify the adoption needed and how the effect fades with more sellers (Sections~\ref{sec:strict}--\ref{sec:scale}).
+\item We prove four propositions on propensities, Diamond's paradox, commissions and verification (Section~\ref{sec:theory}).
+\item We release all code and result files.
+\end{enumerate}
+
+\paragraph{What is not new.} \citet{ichihashi2025} show that a buyer-optimal recommendation algorithm deliberately amplifies price sensitivity to induce lower prices, including with several sellers. Our price-weight remedy is an instance of that principle. We add costly sequential search, exploration and partial adoption. The noise construction is that of \citet{jeunen2026}.
+
+\section{Related work}
+\textbf{Search.} The agent's rule builds on \citet{weitzman1979}; \citet{beyhaghi2023} survey later work. \citet{choi2018} characterize price competition against Weitzman search with observable prices, and \citet{chawla2026} study one seller who prices access to the boxes. \citet{diamond1971} shows how small search costs can sustain monopoly prices when prices are hidden.
+\textbf{Agents in markets.} \citet{lucier2026} study how better search technology affects learning and prices, and find that more informative search can weaken competition. \citet{achim2026} studies how marketplaces react to agents that bypass sponsored placement. \citet{allouah2025} measure the choices of current shopping agents, including strong position effects.
+\textbf{Steering and commissions.} \citet{johnson2023} study platforms that steer demand to sellers that cut prices. \citet{inderst2012} study competition for an intermediary's advice through commissions.
+\textbf{Information sharing and collusion.} \citet{atayev2024} model consumers who share price information in networks. \citet{calvano2020} show that Q-learning sellers can sustain supracompetitive prices.
+
+\section{Model}\label{sec:model}
+There are $n$ sellers. Seller $i$ has quality $q_i$, unit cost $m_i$ and a posted price $p_i$ that is visible before search. A buyer's utility from buying at $i$ is $q_i+v_i+w_i-p_i$. The taste $v_i\sim N(0,\tau^2)$ is known to the agent. The match value $w_i\sim U[0,1]$ is learned only by visiting seller $i$ at cost $s$. The outside option is worth zero. With $E[(w-r)^+]=s$, the reservation value of the match is $r=1-\sqrt{2s}$ for $s<1/2$.
+
+The agent's rule has a price weight $\lambda$ and a noise level $\sigma$. It assigns each seller the index
+\begin{equation}\label{eq:index}
+a_i=q_i+v_i+r-\lambda p_i ,
+\end{equation}
+visits sellers in decreasing order of $a_i+\sigma g_i$ with i.i.d.\ standard Gumbel $g_i$, and values a visited seller at $q_i+v_i+w_i-\lambda p_i$. It stops when the best visited value, or zero, is at least every unvisited $a_i$, and then buys the best visited option if its value is positive. With $\sigma=0$ and $\lambda=1$ this is Weitzman's rule. Sellers choose prices simultaneously, and we look for Nash equilibria given the rule.
+
+\paragraph{Baseline.} $n=5$, $s=0.02$, $\tau=0.2$, $q_i$ evenly spaced on $[0,0.4]$, $m_i=0.7q_i$.
+
+\section{Theoretical results}\label{sec:theory}
+\begin{proposition}[Trajectory probabilities]\label{prop:prop}
+Fix the indices $a$ and let $\sigma>0$. Suppose the decision to stop after each visit is a deterministic function of $a$ and the match values observed so far. The probability that the agent visits exactly $(i_1,\dots,i_K)$, given the realized match values, is
+\[
+\prod_{k=1}^{K}\frac{e^{a_{i_k}/\sigma}}{\sum_{j\notin\{i_1,\dots,i_{k-1}\}}e^{a_j/\sigma}}
+\]
+if the stopping rule continues after $i_1,\dots,i_{K-1}$ and stops after $i_K$, and zero otherwise.
+\end{proposition}
+\begin{proof}
+Sorting $a_i+\sigma g_i$ gives a Plackett--Luce ranking \citep{plackett1975}, whose first $K$ entries equal $(i_1,\dots,i_K)$ with the stated product probability. The noise is independent of the match values. Given the match values, whether the agent stops after a given prefix is not random. The event is therefore that the ranking starts with $(i_1,\dots,i_K)$, multiplied by an indicator.
+\end{proof}
+It follows that inverse-propensity weighting \citep{horvitz1952} is unbiased, at fixed prices, for the value of any policy whose trajectories have positive probability under the logging policy. It says nothing about prices, which is the point of Section~\ref{sec:tax}.
+
+\begin{proposition}[Random order does not undo Diamond's paradox]\label{prop:diamond}
+Let products be identical with value $1$ and zero cost, let prices be hidden until a visit, and let each visit cost $s>0$. Suppose the visit order may be random but depends only on the buyer's price beliefs and on noise independent of actual prices, and the buyer stops optimally. Then no symmetric pure-strategy equilibrium in which buyers search has a price below $1$.
+\end{proposition}
+\begin{proof}
+Suppose sellers charge $p^*<1$ and buyers expect this. Let one seller charge $p^*+\varepsilon$ with $0<\varepsilon<\min\{s,1-p^*\}$. The visit order does not depend on its actual price, so the probability of being visited is unchanged. A visiting buyer would save at most $\varepsilon<s$ by visiting another seller and gets positive utility from buying now, so the buyer buys. The seller keeps its sales at a higher price, a contradiction.
+\end{proof}
+
+\begin{proposition}[Commission threshold]\label{prop:commission}
+Let seller $i$ also choose a commission $c_i\ge 0$, paid to the agent's operator on each sale. The agent adds $\theta c_i$ to both the index and the value of seller $i$, and buys only if the buyer's own utility $q_i+v_i+w_i-p_i$ is non-negative. Fix the other sellers' choices.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] If $\theta<\lambda$, any choice with $c_i>0$, positive margin and positive sales is strictly dominated by a choice with zero commission and a lower price.
+\item[(b)] If $\theta>\lambda$, then from any choice with positive sales, raising $c_i$ by $\delta>0$ and $p_i$ by $\theta\delta/\lambda$ leaves the ranking unchanged and raises the margin per sale by $\delta(\theta/\lambda-1)>0$. It is profitable whenever the loss of sales from the non-negative utility condition is small enough, and in particular when that condition does not bind.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The rule depends on $(p_i,c_i)$ only through $-\lambda p_i+\theta c_i$ and the utility condition. (a) Replace $(p_i,c_i)$ by $(p_i-\theta c_i/\lambda,0)$. The ranking, the visits and the comparisons are unchanged, and the utility condition is relaxed. Sales by $i$ do not fall. The margin changes from $p_i-c_i-m_i$ to $p_i-\theta c_i/\lambda-m_i$, a gain of $c_i(1-\theta/\lambda)>0$. (b) The change leaves $-\lambda p_i+\theta c_i$ fixed. The margin changes by $\theta\delta/\lambda-\delta$.
+\end{proof}
+The threshold does not depend on the number of sellers, the search cost or the noise. It gives a simple design rule: a commission should never count for more than the same amount of price.
+
+\begin{proposition}[Verification]\label{prop:lying}
+A store may announce a price below the one it charges on arrival. Under the lie, each arriving buyer visits it with probability $V>0$ and its expected profit per arrival is $\pi_L$. Under honesty its profit per arrival is $\pi_H>0$. Each visit exposes the lie with independent probability $v$, after which the next $T$ arrivals skip the store. The long-run profit per arrival from lying is $\pi_L/(1+vTV)$, so lying does not pay if and only if
+\[
+vT\;\ge\;\frac{\pi_L/\pi_H-1}{V}.
+\]
+\end{proposition}
+\begin{proof}
+Exposure occurs with probability $Vv$ per arrival, so an active phase lasts $1/(Vv)$ arrivals on average and earns $\pi_L/(Vv)$. It is followed by $T$ arrivals with zero profit. By the renewal--reward theorem the average is $\frac{\pi_L/(Vv)}{1/(Vv)+T}$.
+\end{proof}
+
+\section{Simulation method}\label{sec:method}
+Equilibria are computed by iterated best response with common random numbers (30{,}000 sessions, or 20{,}000 in the adoption and scale experiments). Each step searches a price grid and smooths the profit peak with a local quadratic fit. Outcomes are then evaluated on fresh sessions (600{,}000, or 200{,}000 for adoption and scale). For the main sweep we also search for global price deviations; at $\lambda=2.5$ no seller gains more than about $0.1\%$ of profit. Headline results are repeated on independent samples, as noted in each section. We report buyer surplus per session: utility minus price minus visit costs, always evaluated with the buyer's true preferences.
+
+\section{The exploration tax}\label{sec:tax}
+Table~\ref{tab:tax} splits the cost of exploration at $\sigma=0.2$ and $\lambda=1$. With prices held at their no-exploration levels, surplus falls by $1.50\%$. When sellers re-optimize, it falls by $3.42\%$. The price response accounts for $56\%$ of the total. Average markups rise by about $0.0125$.
+
+\begin{table}[h]\centering
+\begin{tabular}{lcc}\toprule
+& Mean & Standard error\\\midrule
+Loss with prices fixed (\%) & 1.50 & 0.003\\
+Total loss in equilibrium (\%) & 3.42 & 0.08\\
+Share due to the price response & 0.56 & 0.01\\
+Increase in average markup & 0.0125 & 0.0005\\\bottomrule
+\end{tabular}
+\caption{Cost of exploration ($\sigma=0.2$, $\lambda=1$) over five independent samples.}\label{tab:tax}
+\end{table}
+
+An off-policy estimate from randomized logs is accurate at fixed prices: over six samples it averages $0.767$ against a true value of $0.766$. It cannot reveal the tax, because the logs already contain the higher prices.
+
+\begin{conjecture}
+In the model of Section~\ref{sec:model} with $\lambda=1$, symmetric sellers and log-concave tastes, the symmetric equilibrium price is increasing in $\sigma$.
+\end{conjecture}
+
+\section{Over-weighting price}\label{sec:strict}
+Figure~\ref{fig:exploration} compares $\lambda=1$ and $\lambda=2.5$. The best weight on our grid is about $2.5$ at every noise level tested. At $\sigma=0.2$ it gives a surplus of $0.758$ against $0.647$ without exploration at $\lambda=1$ (five samples), a gain of $17\%$. Larger weights eventually hurt: at $\lambda=6$ only $74\%$ of sessions end in a purchase. In seven variants of the market, the best weight tested lies between $1.5$ and $3$. The gain is mostly a transfer from sellers: at $\sigma=0.3$ and $\lambda=2.5$, buyer surplus plus profit is about $5\%$ below the baseline.
+
+\begin{figure}[h]\centering\includegraphics[width=.82\linewidth]{exploration.pdf}
+\caption{Buyer surplus in equilibrium against the usable share of the logs. Points run from $\sigma=0$ (left) to $\sigma=1$ (right). One sample of 600{,}000 sessions per point.}\label{fig:exploration}\end{figure}
+
+\paragraph{No announcement is needed.} We also let sellers learn. They start at the ordinary equilibrium, the buyers' rule changes silently, and each seller tests small price changes against its own sales only. The average markup falls from about $0.26$ to $0.12$ within 25 rounds of 2{,}000 sessions, close to the level reached when sellers know the rule (three samples). Commitment here is a pattern of behavior that sellers can observe.
+
+\paragraph{Adoption.} Figure~\ref{fig:adoption} varies the share of buyers using $(\sigma,\lambda)=(0.3,2.5)$ while others use Weitzman's rule. At $1\%$ adoption, users of the strict rule do about $31\%$ worse than ordinary buyers. They break even with a market without the rule at about $42\%$ adoption. At every share tested, ordinary buyers do better than users of the rule, because they enjoy the lower prices without rejecting good products. The rule is a public good among buyers.
+
+\begin{figure}[h]\centering\includegraphics[width=.82\linewidth]{adoption.pdf}
+\caption{Surplus by type of buyer and adoption. Lines are means and bands are ranges over five samples.}\label{fig:adoption}\end{figure}
+
+\section{More sellers}\label{sec:scale}
+Competition lowers prices on its own and exploration wastes more visits when there are more stores. Table~\ref{tab:scale} shows that the advantage shrinks and then disappears. Noise should fall as the number of sellers grows.
+
+\begin{table}[h]\centering
+\begin{tabular}{rccc}\toprule
+$n$ & $\lambda=1,\ \sigma=0$ & $\lambda=2.5,\ \sigma=0.3$ & $\lambda=2,\ \sigma=0.1$\\\midrule
+5 & 0.645 & 0.754 & 0.754$^{*}$\\
+10 & 0.837 & 0.866 & 0.895\\
+20 & 0.965 & 0.916 & 0.985\\
+50 & 1.091 & 0.890$^{*}$ & 1.066\\
+\bottomrule\end{tabular}
+\caption{Buyer surplus by number of sellers, means over three samples (five for the first two columns at $n=5$). An asterisk marks a single sample.}\label{tab:scale}
+\end{table}
+
+\section{Extensions}\label{sec:ext}
+These experiments illustrate the mechanism in simpler or modified settings. They are exploratory, and most use one to three samples.
+
+\paragraph{Sharing prices.} With 20 stores and hidden prices, agents that pool price reports, discounted by age, cut the total cost of a purchase by about $11\%$, mainly by visiting one store instead of about five. If stores privately quote different prices to $10\%$ of visitors, trusting every report is worse than not sharing ($0.75$ against $0.70$). Looking for a price that several of the last eight reports agree on restores the gain ($0.60$).
+
+\paragraph{Verification.} In the baseline market without verification, every store gains $8\%$ to $15\%$ by announcing a false low price. Consistent with Proposition~\ref{prop:lying}, all stores become honest once $vT$ reaches about $0.4$.
+
+\paragraph{Commissions.} The equilibria follow Proposition~\ref{prop:commission}. Commissions are zero at every tested $\theta<\lambda$. At $\theta=1.1\lambda$ with $\lambda=1$, buyer surplus falls by $42\%$ to $44\%$ in three samples. Search for best responses above the threshold does not always settle, so these values are indicative.
+
+\paragraph{Algorithmic collusion.} Two Q-learning sellers, set up as in \citet{calvano2020}, obtain $78\%$ to $91\%$ of the gap between Nash and monopoly profit under all six rules tested (three samples of 40 runs each). Randomized search does not reduce this. A strict rule lowers the learned markup from about $0.77$ to $0.31$ but not the degree of collusion.
+
+\paragraph{Separate prices for agents.} With half of the buyers using the strict rule, a market in which sellers can perfectly separate the groups gives users of the rule $13\%$ more surplus than uniform pricing, and other buyers $14\%$ less.
+
+\paragraph{Hidden fees.} When list prices cannot go below cost, checkout fees cut buyer surplus by about half. They vanish only when all agents know the full price before a visit; at $90\%$ informed they remain substantial.
+
+\paragraph{Limited stock.} When identical agents rush to the cheapest of ten stores with limited stock, moderate noise lowers the total cost by up to $19\%$ at a trip cost of $0.10$. Live stock data does better without noise.
+
+\paragraph{Requests for bids.} For differentiated products, three to five visible bids beat visiting eight stores with hidden prices, provided that handling a bid costs less than about $0.015$ to $0.02$. For near-identical products, visits admit many self-fulfilling price levels while two bids bring prices close to cost.
+
+\paragraph{Other models.} The repository also contains small models of fake reviews, waiting for discounts and proof of buyer value. They are not used for any claim in the abstract.
+
+\section{Limitations}
+The markets are synthetic, with uniform match values, linear utility and constant costs. We compute equilibria numerically and do not prove existence or uniqueness. In the main model prices are visible and sellers face one common rule. We do not model an operator's own incentive to set the rule, entry, or fake reports by rivals. The comparison with \citet{jeunen2026} relies on the abstract of that paper, and most other sources were consulted as abstracts or extracts. We have not run a systematic literature review.
+
+\section{Conclusion}
+Exploration by buyers is not only a statistical choice. Sellers respond to it, and in our baseline more than half of its cost reaches the buyer through prices. An operator that evaluates exploration at fixed prices will underestimate its cost. A rule that weighs price more heavily offsets the tax in concentrated markets with wide adoption. Proving the conjecture and testing the effect on real price data are the natural next steps.
+
+\paragraph{Reproducibility.} Code, result files and scripts are available from the repository given on the first page.
+\paragraph{Use of AI.} The simulations, proofs and text were prepared with substantial help from Claude (Anthropic). The author directed the work and is responsible for its content.
+
+\bibliographystyle{plainnat}\bibliography{references}
+\end{document}
