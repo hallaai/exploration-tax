@@ -128,6 +128,10 @@ It prints noise, price weight, buyer surplus, standard error, average markup, st
 - Many extensions rest on one to three random samples.
 - Fake-review results for rating weights of 0.5 and above are numerically unstable.
 
+## What comes next
+
+A follow-up asks what happens to prices when agents favour the top of a list and platforms shuffle it. [Position tax: next steps to a realistic conclusion](docs/position-tax-next-steps.md) sets out the experiments, sample sizes and decision rules.
+
 ## How to cite
 
 Use GitHub's "Cite this repository" button, or:
