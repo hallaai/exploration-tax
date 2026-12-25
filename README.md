@@ -1,6 +1,6 @@
 # The Exploration Tax: When Shopping Agents Explore, Who Pays?
 
-[**Read the paper (PDF)**](paper/paper.pdf) · [Plain-language article](docs/article.md) · [Why this matters](#why-this-question-came-up) · [In plain words](#in-plain-words) · [How to cite](#how-to-cite)
+[**Read the paper (PDF)**](paper/paper.pdf) · [Plain-language article](docs/article.md) · [Why this matters](#why-this-question-came-up) · [In plain words](#in-plain-words) · [The economics in full](#the-economics-in-full) · [How to cite](#how-to-cite)
 
 **Sergei Aleshkin**
 
@@ -83,6 +83,211 @@ AI shopping agents can randomize which stores they visit. This makes their logs 
 ![Buyer surplus against the usable share of the logs](figures/exploration.png)
 
 ![Buyer surplus by adoption of the strict rule](figures/adoption.png)
+
+## The economics in full
+
+This section walks through the whole model, every experiment and what each one means. Numbers come from the simulators in `src/`. Most results rest on one to five random samples, so read them as direction and rough size, not precision. The [plain-language article](docs/article.md) and the [paper](paper/paper.pdf) hold the same material with more detail.
+
+### 1. The setting
+
+- Several sellers each post one visible price for the same kind of product. How well a product fits the buyer stays hidden until the agent opens that store, and opening costs a search fee `s`.
+- The agent ranks stores by `a_i = q_i + v_i + r − λ·p_i`. Here `q_i` is known quality, `v_i` is the user's visible taste, and `r` is the search threshold set by `s`. Visits are ordered by `a_i` plus Gumbel noise with scale `σ`.
+- Two knobs matter. `σ` sets how randomly the agent explores. `λ` sets how much the agent cares about price compared with the user's true preferences.
+- With `σ = 0` and `λ = 1` the agent follows Weitzman's rule, which is optimal when all prices are known in advance.
+- Sellers best-respond to the agent's rule. They either know the rule or learn it from their own sales. Section 4 tests the second case.
+
+Buyer surplus is the value a buyer gets per session after the price and search costs. In the baseline market with five sellers it is about 0.65.
+
+### 2. Why exploration is a tax
+
+When an agent visits a store at random, the store sees customers who come regardless of price. A profit-seeking seller answers by raising its markup. The buyer pays twice: once in extra visits and once in higher prices.
+
+- At noise `σ = 0.2`, the article measures a surplus fall of 3.2%, from 0.650 to 0.629. Holding prices fixed, the fall would be 1.5%.
+- The rest comes from the average markup rising from 0.269 to 0.280. A test that keeps prices fixed misses about half of the cost.
+- The paper's headline, at its moderate setting, is a 3.4% loss (standard error 0.08), of which 56% comes from higher prices.
+- The claim that exploration always raises prices is a conjecture. The simulations support it in every market tested, but there is no proof.
+
+### 3. A stricter price rule pays for the exploration
+
+The agent can be committed to weighing price more heavily than the user does, so that the sellers' response works in the buyer's favour.
+
+- Across the noise levels tested, the best price weight is about 2.5 times the user's own. A noise of 0.3 is a reasonable compromise.
+- At weight 2.5 and noise 0.3, buyer surplus is 0.755, about 16% above the baseline of 0.645. The average markup falls 56%, to 0.117.
+- About 65% of the logs become usable for testing other first visits. Without noise, none are.
+- Too much price weight backfires. At weight 6 the agent rejects good products, only 74% of sessions end in a purchase, and surplus falls below the baseline.
+- Most of the gain goes to buyers at sellers' expense. Seller profit falls from 0.271 to 0.120 per session. Buyer surplus plus seller profit falls by about 5%, so the policy helps buyers, not the market as a whole.
+
+**Checks.**
+
+- *Off-policy estimates.* Across six random seeds, estimates from the randomized logs average 0.767 against a true value of 0.766. The uncorrected log average is 0.758.
+- *Other markets.* In seven variants (different numbers of sellers, search costs, tastes and quality spreads), the best weight tested was between 1.5 and 3. Gains over the true weight at the same noise were 11% to 38%.
+- *Equilibrium.* At weight 2.5, no seller could gain more than about 0.1% of profit by changing its price. Some runs at weight 4 or higher failed this check, so they do not inform the optimum.
+
+### 4. Sellers learn the rule without being told
+
+Sellers receive no information about the agent. Each one tests slightly higher and lower prices and watches only its own sales. The buyers' rule changes quietly at the start.
+
+- The average markup falls from about 0.26 to 0.12 within 25 rounds of 2,000 shopping sessions.
+- That is the same level reached when sellers know the rule in advance.
+- The result held in three random runs.
+
+Commitment, then, works through behaviour rather than announcements. Sellers do not need to believe an agent's claims. If enough buyers reliably walk away from high prices, each seller sees it in its own sales and cuts its price.
+
+### 5. One agent alone loses, and the rule needs about 40% of buyers
+
+- With 1% of buyers using the strict rule, they do about 31% worse than ordinary buyers, because prices barely move.
+- They break even at roughly 40% to 45% adoption (about 42% in the paper). Above that they gain.
+- Even at break-even, everyone else gains more, because they get the lower prices without rejecting good products.
+- The rule suits a large shopping service or a group of agents, not a lone buyer. A single user gets the cost and none of the benefit.
+
+### 6. More sellers reduce the advantage
+
+More sellers lower prices by themselves, so the strict rule matters less. Exploration also gets more expensive, because the agent opens more stores.
+
+| Sellers | Ordinary rule, no noise | Weight 2.5, noise 0.3 | Weight 2, noise 0.1 |
+| --- | --- | --- | --- |
+| 5 | 0.639 | 0.751 | 0.754 |
+| 10 | 0.834 | 0.866 | 0.894 |
+| 20 | 0.963 | 0.915 | 0.985 |
+| 50 | 1.091 | 0.890 | 1.067 |
+
+The values are buyer surplus per session when every buyer uses the rule. With 50 sellers, neither exploring rule beats the ordinary one. The noise should shrink as the number of sellers grows.
+
+### 7. Sharing price reports
+
+In a market with 20 stores and hidden prices, agents that share what they find cut the total cost of a purchase by about 11%. They pay the same prices but visit about one store instead of five.
+
+| Situation | Average total cost |
+| --- | --- |
+| No sharing | 0.70 |
+| Sharing, prices change rarely | 0.62 |
+| Sharing, 30% chance of change between buyers | 0.65 |
+| Sharing plus a little random exploration | 0.59 |
+
+Total cost is the price paid plus 0.02 per visit. Reports lose weight with age, so stale ones count for little.
+
+- **Small groups benefit too.** A sharing group with 1% of buyers already cuts its members' cost by about 9%.
+- **Exploration is a public good.** One agent's random visit helps the agents that come after it. Without it, agents settle on the first acceptable store.
+- **Sharing makes sellers compete.** In the five-seller market, the average markup falls from 0.43 to 0.27 when prices are known through reports. Combined with the strict rule, it reaches 0.12.
+
+**When stores quote different prices to different agents.** A store may give one visitor a private price, so one agent's report can mislead another.
+
+| Private quotes | Trust every report | Discount the latest report | Cross-check the last 8 reports |
+| --- | --- | --- | --- |
+| 10% | 0.75 | 0.71 | 0.60 |
+| 25% | 0.80 | 0.68 | 0.61 |
+
+Not sharing costs 0.70. Blind trust is therefore worse than sharing nothing. Cross-checking looks for a price that several reports agree on, and it restores the gain.
+
+### 8. Lying pays until someone checks
+
+Without verification, a store announces a low price and charges a higher one on arrival. In this test all five stores lie and earn 8% to 15% more.
+
+Lying stops paying when this holds:
+
+```math
+v \cdot T \gt \frac{\text{profit when lying} / \text{profit when honest} - 1}{\text{chance that a buyer visits the store}}
+```
+
+Here `v` is the chance that a visit exposes the lie and `T` is how many later buyers skip the store. In the simulation every store became honest once `v × T` reached about 0.4. With a 5% chance of exposure, skipping the store for eight buyers is enough.
+
+A verification scheme could work like this:
+
+1. The store signs each quoted price with a time and a validity period.
+2. The agent attaches the signed quote or receipt to its report.
+3. Other agents recheck a small random share of reports.
+4. A store whose signed quote and final price differ is skipped for a set period.
+
+The threshold assumes proof is reliable, agents act together, and a store cannot return under a new name. Fake reports from rivals were not simulated.
+
+### 9. When should a store compete on price?
+
+A store should cut its price when the extra sales outweigh the lost margin:
+
+```math
+\text{required sales growth} = \frac{\text{price cut}}{\text{markup} - \text{price cut}}
+```
+
+The share of strict agents decides whether that growth arrives. All figures compare with profit at the old prices.
+
+| Strict agents | One store cuts alone | All stores cut | Store holds while rivals cut |
+| --- | --- | --- | --- |
+| 10% | +1% | −11% | −12% |
+| 25% | +4% | −19% | −24% |
+| 50% | +15% | −27% | −41% |
+| 100% | +62% | −31% | −71% |
+
+- **Worth fighting** when strict agents are common, or when the store's costs are lower than its rivals'.
+- **Not worth it** when strict agents are about 10% or fewer, or when the store's costs are clearly higher. With a cost disadvantage of 0.10, its best profit falls by about 60%.
+- **A trap for sellers.** Each store gains by cutting first, but all of them earn less once everyone follows.
+- **A separate price for agents helps the store.** At 25% to 50% strict agents, a store earns 6% to 7% more by discounting only for them. This requires telling agents apart from other buyers.
+
+### 10. Nine more hypotheses
+
+Randomness helps when identical agents crowd the same store, but it does not break algorithmic collusion. Several tricks against agents stop paying once facts can be checked before the visit.
+
+| Hypothesis | Result |
+| --- | --- |
+| Random search breaks tacit collusion between pricing algorithms | Not supported |
+| Stores that detect agents make ordinary people pay more | Supported: people lose 14% |
+| Hidden checkout fees fool agents | Supported unless nearly all agents know the full price in advance |
+| Randomness helps when stock is limited | Supported, but live stock data works better |
+| Relying on ratings invites fake reviews | Supported above a low rating weight |
+| Waiting for the cheapest hour saves money | Only while few agents do it |
+| Collecting bids beats visiting stores | Supported with enough bids and cheap bidding |
+| An agent can take commissions without harming its user | Only below a sharp threshold |
+| Buyers gain by proving they are valuable | Supported, most of all when such buyers are rare |
+
+**Collusion.** Two Q-learning sellers captured 78% to 91% of the possible gain from colluding under every search rule tested. Randomness did not help. The strict price rule cut the learned markup from 0.77 to about 0.31, but the sellers still colluded within that lower range.
+
+**Agents and people in one market.** With half the buyers using strict agents, a single shared price helps everyone. If stores detect agents perfectly and price separately, agents gain 13% and people lose 14%. People then have a reason to pose as agents, which is why proof of agent identity matters.
+
+**Hidden fees.** When fees cannot be hidden, buyer surplus falls by about half, from 0.66 to 0.31. Fees disappear only when every agent knows the full price before visiting. At 90% informed agents they still reduce surplus to 0.28.
+
+**Limited stock.** Ten stores each had 15 items for 100 buyers. With a trip cost of 0.10, moderate randomness cut the total cost by 19%, from 1.33 to 1.07. Sharing live stock data did better still, at 1.04 with no randomness.
+
+**Fake reviews.** At a rating weight of 0.1 no store bought fake reviews. At 0.2 one of five did, and that wiped out the buyers' gain. Removing 70% of fakes made a weight of 0.3 safe. Results at weights of 0.5 and above were numerically unstable and are not used.
+
+**Waiting for discounts.** When 1% of buyers are agents that wait, they pay a markup of 0.08 against 0.14 for people. At 30% the advantage disappears, because the crowd raises prices in the cheap hour. Agents that are also strict on price keep the saving. In this model agents react to yesterday's prices.
+
+**Auctions and agents together.** The two can coexist. An agent can ask several stores for bids and then choose, or visit them one by one.
+
+- For near-identical products, two bids already bring prices close to cost.
+- For products where fit matters, the agent needs three to five bids to beat visiting eight stores.
+- Bidding wins only if handling one bid costs less than about 0.015 to 0.02. A store visit costs 0.02.
+- Sellers prefer visits. For moderately different products, their profit drops from 0.13 to 0.04 when five of them bid.
+
+**Commissions.** If the agent weighs one unit of commission less than one unit of price, stores pay no commission and a price cut works better. Just above that point, stores switch to commissions and raise prices. Buyer surplus falls by 42% when commission outweighs price by only 10%. A simple rule follows: commission must never count for more than price in the ranking.
+
+**Proof of buyer value.** Suppose a loyal buyer is worth 0.20 to a store, competition passes that on as a discount, and 10% of buyers are loyal.
+
+- With no proof and no checks, everyone claims to be loyal and the discount shrinks to 0.02.
+- With 30% of claims checked, about one in five ordinary buyers still lies, and the discount is 0.09.
+- With signed proof, or with half of claims checked, loyal buyers get the full 0.20.
+
+Proof is worth up to 0.18 per purchase here. That is an upper limit on what a certificate could charge. It is a small calculated model, not a market simulation.
+
+### 11. Limits of what is shown
+
+- All markets are synthetic. No real price or sales data is used.
+- Equilibria are computed numerically. Existence and uniqueness are not proved.
+- Most extensions rest on one to three random samples.
+- Fake-review results at high rating weights are unstable, and the paper excludes them.
+- The literature check is a handful of searches on 22 December 2026, not a full review.
+
+### 12. Open problems
+
+1. **Prove the tax.** Under what conditions on tastes and noise does buyer-side randomization always raise equilibrium prices?
+2. **Characterize the best price weight.** Find λ as a function of noise, search cost and number of sellers. In the main setup it barely moves with noise.
+3. **Design the noise.** Which noise distribution gives the most usable data for the smallest price increase?
+4. **Sustain the commitment.** Each user is better off if others follow the strict rule and they do not. What keeps a group together: a shared service, membership rules or access to shared prices?
+5. **Resist manipulation.** How should reports be verified when rivals plant fake ones or a store returns under a new name?
+
+### 13. Where it might apply
+
+- **Sales events.** Prices change daily, so old logs go stale. Waiting for discounts is tested above. Sellers who randomize their discounts have not been simulated.
+- **Travel search.** An agent compares hotels with visible prices, while fit is learned only by reading the details.
+- **Choosing API or model providers.** Prices are public, and quality is learned by testing.
 
 ## What is new and what is not
 
