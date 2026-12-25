@@ -2,7 +2,7 @@
 
 *Simulations of pricing and search in a multi-agent economy*
 
-**Sergei Aleshkin**, December 2026. This is the plain-language version. The [paper](../paper/paper.pdf) has the proofs, repeated samples and limitations. Single-sample figures here can differ slightly from it.
+**Sergei Aleshkin**, December 2026. This is the plain-language version. The [paper](../paper/paper.pdf) has the proofs, repeated samples and limitations. The headline figures match the paper.
 
 **Main conclusion: commitment is behavior, not an announcement.** Sellers do not need to believe anything an agent says. If enough buyers reliably walk away from high prices, each seller sees it in its own sales and cuts its price.
 
@@ -86,9 +86,9 @@ With 5 sellers and every buyer using the rule, the best price weight found is ab
 Average buyer surplus per session, after sellers adjust prices\
 Usable share of the logs for testing other first visits
 
-**Exploration alone costs the buyer twice.** At noise 0.2 and true price weight, surplus falls 3.2%, from 0.650 to 0.629. Holding prices fixed, the fall would be 1.5%. The rest comes from sellers raising their average markup from 0.269 to 0.280. A test that keeps prices fixed misses about half the cost.
+**Exploration alone costs the buyer twice.** At noise 0.2 and true price weight, surplus falls 3.42% (standard error 0.08, five samples). Holding prices fixed, the fall is 1.50%. The rest comes from sellers raising their average markup by about 0.0125. The price response accounts for 56% of the loss, so a test that keeps prices fixed misses about half the cost.
 
-**A committed price weight more than covers it.** With weight 2.5 and noise 0.3, surplus is 0.755, or 16% above the baseline. The average markup falls 56%, to 0.117. About 65% of the logs become usable for testing other first visits, against none without noise.
+**A committed price weight more than covers it.** With weight 2.5 and noise 0.2, surplus is 0.758 against 0.647 without exploration, a gain of 17% (five samples). With noise 0.3, about 65% of the logs become usable for testing other first visits, against none without noise.
 
 **Too much price weight backfires.** At weight 6 the agent rejects good products, only 74% of sessions end in a purchase, and surplus drops below the baseline.
 
@@ -115,7 +115,7 @@ The average markup fell from about 0.26 to 0.12 within 25 rounds of 2,000 shoppi
 Average buyer surplus per session, after sellers adjust prices\
 Share of buyers using the strict rule
 
-When 1% of buyers use the strict rule, they do about 31% worse than ordinary buyers, because prices barely move. They break even at roughly 40% to 45% adoption. Even then, everyone else gains more, since they enjoy the lower prices without rejecting good products.
+When 1% of buyers use the strict rule, they do about 31% worse than ordinary buyers, because prices barely move. They break even at about 42% adoption. Even then, everyone else gains more, since they enjoy the lower prices without rejecting good products.
 
 The rule therefore suits a large shopping service or a group of agents, not a lone buyer.
 
@@ -125,10 +125,10 @@ More competition lowers prices by itself, so the strict rule matters less. Explo
 
 | Sellers | Ordinary rule, no noise | Weight 2.5, noise 0.3 | Weight 2, noise 0.1 |
 | --- | --- | --- | --- |
-| 5 | 0.639 | 0.751 | 0.754 |
-| 10 | 0.834 | 0.866 | 0.894 |
-| 20 | 0.963 | 0.915 | 0.985 |
-| 50 | 1.091 | 0.890 | 1.067 |
+| 5 | 0.645 | 0.754 | 0.754 |
+| 10 | 0.837 | 0.866 | 0.895 |
+| 20 | 0.965 | 0.916 | 0.985 |
+| 50 | 1.091 | 0.890 | 1.066 |
 
 The values are buyer surplus per session when all buyers use the rule. With 50 sellers, neither exploring rule beats the ordinary one. Noise should shrink as the number of sellers grows.
 
@@ -254,7 +254,7 @@ The two can coexist. An agent can ask several stores for bids and then choose, o
 
 ### Agents that take commissions
 
-If the agent weighs one unit of commission less than one unit of price, stores pay no commission: a price cut works better. Just above that point, stores switch to commissions and raise prices. Buyer surplus falls by 42% when commission outweighs price by only 10%.
+If the agent weighs one unit of commission less than one unit of price, stores pay no commission: a price cut works better. Just above that point, stores switch to commissions and raise prices. Buyer surplus falls by 42% to 44% when commission outweighs price by only 10%.
 
 A simple rule follows: commission must never count for more than price in the ranking.
 

@@ -62,7 +62,7 @@ These results come from simulated markets, not real stores. Treat the numbers as
 
 ## Abstract
 
-AI shopping agents can randomize which stores they visit. This makes their logs usable for off-policy evaluation, but it also changes the demand that sellers face. We study a market in which an agent follows a randomized version of Weitzman's search rule and sellers with posted prices best-respond. In simulations with five sellers, moderate exploration lowers buyer surplus by 3.4%, and 56% of that loss comes from higher equilibrium prices. We call this the **exploration tax**: an evaluation that holds prices fixed misses it. Over-weighting price in the agent's rule more than offsets the tax, but only when roughly 40% or more of buyers use such a rule, and the advantage fades as the number of sellers grows. We also prove a sharp threshold above which commissions displace price competition.
+AI shopping agents can randomize which stores they visit. This makes their logs usable for off-policy evaluation, but it also changes the demand that sellers face. We study a market in which an agent follows a randomized version of Weitzman's search rule and sellers with posted prices best-respond. In simulations with five sellers, moderate exploration lowers buyer surplus by 3.4%, and 56% of that loss comes from higher equilibrium prices. We call this the **exploration tax**: an evaluation that holds prices fixed misses it. Over-weighting price in the agent's rule more than offsets the tax, but only when about 42% of buyers or more use such a rule, and the advantage fades as the number of sellers grows. We also prove a sharp threshold above which commissions displace price competition.
 
 **Keywords:** agentic commerce, AI shopping agents, consumer search, Pandora's box, off-policy evaluation, algorithmic pricing, commissions, multi-agent economy
 
@@ -96,15 +96,14 @@ This section walks through the whole model, every experiment and what each one m
 - With `σ = 0` and `λ = 1` the agent follows Weitzman's rule, which is optimal when all prices are known in advance.
 - Sellers best-respond to the agent's rule. They either know the rule or learn it from their own sales. Section 4 tests the second case.
 
-Buyer surplus is the value a buyer gets per session after the price and search costs. In the baseline market with five sellers it is about 0.65.
+Buyer surplus is the value a buyer gets per session after the price and search costs. In the baseline market with five sellers it is about 0.647.
 
 ### 2. Why exploration is a tax
 
 When an agent visits a store at random, the store sees customers who come regardless of price. A profit-seeking seller answers by raising its markup. The buyer pays twice: once in extra visits and once in higher prices.
 
-- At noise `σ = 0.2`, the article measures a surplus fall of 3.2%, from 0.650 to 0.629. Holding prices fixed, the fall would be 1.5%.
-- The rest comes from the average markup rising from 0.269 to 0.280. A test that keeps prices fixed misses about half of the cost.
-- The paper's headline, at its moderate setting, is a 3.4% loss (standard error 0.08), of which 56% comes from higher prices.
+- At noise `σ = 0.2` and true price weight, surplus falls 3.42% (standard error 0.08, five samples). Holding prices fixed, the fall is 1.50%.
+- The rest comes from the average markup rising by about 0.0125. The price response accounts for 56% of the loss, so a test that keeps prices fixed misses about half of the cost.
 - The claim that exploration always raises prices is a conjecture. The simulations support it in every market tested, but there is no proof.
 
 ### 3. A stricter price rule pays for the exploration
@@ -112,8 +111,8 @@ When an agent visits a store at random, the store sees customers who come regard
 The agent can be committed to weighing price more heavily than the user does, so that the sellers' response works in the buyer's favour.
 
 - Across the noise levels tested, the best price weight is about 2.5 times the user's own. A noise of 0.3 is a reasonable compromise.
-- At weight 2.5 and noise 0.3, buyer surplus is 0.755, about 16% above the baseline of 0.645. The average markup falls 56%, to 0.117.
-- About 65% of the logs become usable for testing other first visits. Without noise, none are.
+- At weight 2.5 and noise 0.2, buyer surplus is 0.758 against 0.647 without exploration, a gain of 17% (five samples).
+- At noise 0.3, about 65% of the logs become usable for testing other first visits. Without noise, none are.
 - Too much price weight backfires. At weight 6 the agent rejects good products, only 74% of sessions end in a purchase, and surplus falls below the baseline.
 - Most of the gain goes to buyers at sellers' expense. Seller profit falls from 0.271 to 0.120 per session. Buyer surplus plus seller profit falls by about 5%, so the policy helps buyers, not the market as a whole.
 
@@ -136,7 +135,7 @@ Commitment, then, works through behaviour rather than announcements. Sellers do 
 ### 5. One agent alone loses, and the rule needs about 40% of buyers
 
 - With 1% of buyers using the strict rule, they do about 31% worse than ordinary buyers, because prices barely move.
-- They break even at roughly 40% to 45% adoption (about 42% in the paper). Above that they gain.
+- They break even at about 42% adoption. Above that they gain.
 - Even at break-even, everyone else gains more, because they get the lower prices without rejecting good products.
 - The rule suits a large shopping service or a group of agents, not a lone buyer. A single user gets the cost and none of the benefit.
 
@@ -146,10 +145,10 @@ More sellers lower prices by themselves, so the strict rule matters less. Explor
 
 | Sellers | Ordinary rule, no noise | Weight 2.5, noise 0.3 | Weight 2, noise 0.1 |
 | --- | --- | --- | --- |
-| 5 | 0.639 | 0.751 | 0.754 |
-| 10 | 0.834 | 0.866 | 0.894 |
-| 20 | 0.963 | 0.915 | 0.985 |
-| 50 | 1.091 | 0.890 | 1.067 |
+| 5 | 0.645 | 0.754 | 0.754 |
+| 10 | 0.837 | 0.866 | 0.895 |
+| 20 | 0.965 | 0.916 | 0.985 |
+| 50 | 1.091 | 0.890 | 1.066 |
 
 The values are buyer surplus per session when every buyer uses the rule. With 50 sellers, neither exploring rule beats the ordinary one. The noise should shrink as the number of sellers grows.
 
@@ -257,7 +256,7 @@ Randomness helps when identical agents crowd the same store, but it does not bre
 - Bidding wins only if handling one bid costs less than about 0.015 to 0.02. A store visit costs 0.02.
 - Sellers prefer visits. For moderately different products, their profit drops from 0.13 to 0.04 when five of them bid.
 
-**Commissions.** If the agent weighs one unit of commission less than one unit of price, stores pay no commission and a price cut works better. Just above that point, stores switch to commissions and raise prices. Buyer surplus falls by 42% when commission outweighs price by only 10%. A simple rule follows: commission must never count for more than price in the ranking.
+**Commissions.** If the agent weighs one unit of commission less than one unit of price, stores pay no commission and a price cut works better. Just above that point, stores switch to commissions and raise prices. Buyer surplus falls by 42% to 44% when commission outweighs price by only 10%. A simple rule follows: commission must never count for more than price in the ranking.
 
 **Proof of buyer value.** Suppose a loyal buyer is worth 0.20 to a store, competition passes that on as a discount, and 10% of buyers are loyal.
 
